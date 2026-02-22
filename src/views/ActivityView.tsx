@@ -4,7 +4,7 @@ import { useAppStore } from '../store/useAppStore';
 type TaskItem = { id: string; title: string; estimatedMinutes: number; };
 
 export const ActivityView: React.FC = () => {
-    const { dailyWins, addDailyWin, removeDailyWin, reorderDailyWin, cigCount, totalStars } = useAppStore();
+    const { dailyWins, addDailyWin, removeDailyWin, reorderDailyWin, setReminderTime, cigCount, totalStars } = useAppStore();
 
     // State Sub-Tab
     const [activeSubTab, setActiveSubTab] = useState<'tugas' | 'ritual'>('tugas');
@@ -256,6 +256,24 @@ export const ActivityView: React.FC = () => {
                                             <span className="text-[10px] text-gray-400 font-medium">
                                                 {w.isRepeating ? 'Rutinitas Harian' : 'Hanya Hari Ini'}
                                             </span>
+                                            {/* Input jam reminder */}
+                                            <div className="flex items-center gap-1 mt-1">
+                                                <span className="text-[10px] text-gray-400">⏰</span>
+                                                <input
+                                                    type="time"
+                                                    value={w.reminderTime || ''}
+                                                    onChange={e => setReminderTime(w.id, e.target.value)}
+                                                    className="text-[10px] font-medium text-brand-primary bg-indigo-50 border border-indigo-100 rounded-lg px-1.5 py-0.5 outline-none cursor-pointer hover:bg-indigo-100 transition-all"
+                                                    title="Set jam reminder untuk ritual ini"
+                                                />
+                                                {w.reminderTime && (
+                                                    <button
+                                                        onClick={() => setReminderTime(w.id, '')}
+                                                        className="text-[10px] text-red-300 hover:text-red-500 transition-all"
+                                                        title="Hapus reminder"
+                                                    >✕</button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-1">

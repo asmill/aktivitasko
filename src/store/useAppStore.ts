@@ -7,6 +7,7 @@ export interface DailyWinItem {
     icon: string;
     isCompleted: boolean;
     isRepeating: boolean; // Menandakan apakah ritual dilanjut ke besoknya
+    reminderTime?: string; // Format "HH:MM", opsional
 }
 
 export interface DailyRecord {
@@ -51,6 +52,7 @@ interface AppState {
     addDailyWin: (title: string, icon: string, isRepeating: boolean) => void;
     removeDailyWin: (id: string) => void;
     reorderDailyWin: (index: number, direction: 'up' | 'down') => void;
+    setReminderTime: (id: string, time: string) => void;
 
     // --- Streak & User ---
     streak: number;
@@ -157,6 +159,14 @@ export const useAppStore = create<AppState>()(
                     [wins[index], wins[targetIndex]] = [wins[targetIndex], wins[index]];
                     return { dailyWins: wins };
                 });
+            },
+
+            setReminderTime: (id: string, time: string) => {
+                set((state) => ({
+                    dailyWins: state.dailyWins.map(w =>
+                        w.id === id ? { ...w, reminderTime: time || undefined } : w
+                    )
+                }));
             },
 
             endDay: () => set((state) => {
