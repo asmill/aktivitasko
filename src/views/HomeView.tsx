@@ -87,12 +87,7 @@ export const HomeView: React.FC = () => {
             {!activeTask && (
                 <div className="w-full relative z-10 flex flex-col gap-4 animate-fade-in">
 
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col">
-                        <div className="flex justify-between items-center mb-4 px-1">
-                            <h3 className="font-bold text-gray-800 text-lg">Reminder Tracker</h3>
-                        </div>
-                        <CigaretteTracker />
-                    </div>
+                    <CigaretteTracker />
 
                     <DailyWinsChecklist />
 

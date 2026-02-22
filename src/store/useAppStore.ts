@@ -60,6 +60,14 @@ interface AppState {
     hasOnboarded: boolean;
     completeOnboarding: (name: string, maxCig: number, cooldown: number) => void;
 
+    // --- Meal Tracker ---
+    mealConfig: {
+        mealsPerDay: number;      // Total makan+nyemil per hari
+        intervalHours: number;    // Jarak antar waktu makan (jam)
+        startTime: string;        // Jam mulai pertama (format "HH:MM")
+    };
+    setMealConfig: (config: { mealsPerDay: number; intervalHours: number; startTime: string }) => void;
+
     // --- Global & History State ---
     currentTab: 'home' | 'activity' | 'habit' | 'report' | 'profile';
     setCurrentTab: (tab: 'home' | 'activity' | 'habit' | 'report' | 'profile') => void;
@@ -98,6 +106,14 @@ export const useAppStore = create<AppState>()(
                 cooldownMinutes: cooldown,
                 hasOnboarded: true,
             }),
+
+            // Meal Tracker
+            mealConfig: {
+                mealsPerDay: 6,
+                intervalHours: 3,
+                startTime: '07:00',
+            },
+            setMealConfig: (config) => set({ mealConfig: config }),
 
             setCurrentTab: (tab) => set({ currentTab: tab }),
 

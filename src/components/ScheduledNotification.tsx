@@ -14,7 +14,7 @@ const FIXED_NOTIFS: NotifConfig[] = [
 ];
 
 export const ScheduledNotification: React.FC = () => {
-    const { dailyWins } = useAppStore();
+    const { dailyWins, mealConfig } = useAppStore();
     const [activeMessage, setActiveMessage] = useState<string | null>(null);
 
     const showNotif = (message: string) => {
@@ -61,10 +61,21 @@ export const ScheduledNotification: React.FC = () => {
             const hour = parseInt(hourStr);
             const minute = parseInt(minStr);
             if (isNaN(hour) || isNaN(minute)) return;
-
             const msg = `⏰ Waktunya: ${win.icon} ${win.title}`;
             scheduleNotif({ hour, minute, message: msg });
         });
+
+        // Jadwalkan notifikasi makan dari mealConfig
+        if (mealConfig.startTime) {
+            const [startH, startM] = mealConfig.startTime.split(':').map(Number);
+            for (let i = 0; i < mealConfig.mealsPerDay; i++) {
+                const totalMins = startH * 60 + startM + i * mealConfig.intervalHours * 60;
+                const h = Math.floor(totalMins / 60) % 24;
+                const m = totalMins % 60;
+                const type = i % 2 === 0 ? '🍽️ Waktunya Makan Besar!' : '🥜 Waktunya Nyemil!';
+                scheduleNotif({ hour: h, minute: m, message: type });
+            }
+        }
 
         return () => timers.forEach(clearTimeout);
         // eslint-disable-next-line react-hooks/exhaustive-deps
