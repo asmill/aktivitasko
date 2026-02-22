@@ -6,8 +6,9 @@ export interface DailyWinItem {
     title: string;
     icon: string;
     isCompleted: boolean;
-    isRepeating: boolean; // Menandakan apakah ritual dilanjut ke besoknya
-    reminderTime?: string; // Format "HH:MM", opsional
+    isRepeating: boolean;
+    reminderTime?: string;       // Format "HH:MM", opsional
+    isMealGenerated?: boolean;   // Ditandai jika dibuat otomatis dari Tracker Makan
 }
 
 export interface DailyRecord {
@@ -53,6 +54,7 @@ interface AppState {
     removeDailyWin: (id: string) => void;
     reorderDailyWin: (index: number, direction: 'up' | 'down') => void;
     setReminderTime: (id: string, time: string) => void;
+    syncMealWins: (schedule: Array<{ time: string; type: 'makan' | 'nyemil'; index: number }>) => void;
 
     // --- Streak & User ---
     streak: number;
@@ -183,6 +185,24 @@ export const useAppStore = create<AppState>()(
                         w.id === id ? { ...w, reminderTime: time || undefined } : w
                     )
                 }));
+            },
+
+            syncMealWins: (schedule) => {
+                set((state) => {
+                    // Hapus semua wins yang dibuat otomatis dari Tracker Makan sebelumnya
+                    const nonMealWins = state.dailyWins.filter(w => !w.isMealGenerated);
+                    // Buat wins baru dari jadwal
+                    const mealWins: DailyWinItem[] = schedule.map(item => ({
+                        id: `meal-${item.index}-${Date.now()}`,
+                        title: item.type === 'makan' ? `Makan Besar ke-${Math.ceil(item.index / 2)}` : `Nyemil ke-${Math.floor(item.index / 2)}`,
+                        icon: item.type === 'makan' ? '🍽️' : '🥜',
+                        isCompleted: false,
+                        isRepeating: true,
+                        reminderTime: item.time,
+                        isMealGenerated: true,
+                    }));
+                    return { dailyWins: [...nonMealWins, ...mealWins] };
+                });
             },
 
             endDay: () => set((state) => {

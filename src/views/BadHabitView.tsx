@@ -4,21 +4,20 @@ import { useAppStore } from '../store/useAppStore';
 // Helper: generate jadwal makan dari konfigurasi
 function generateMealSchedule(mealsPerDay: number, intervalHours: number, startTime: string) {
     const [startH, startM] = startTime.split(':').map(Number);
-    const schedule = [];
+    const schedule: Array<{ index: number; time: string; type: 'makan' | 'nyemil' }> = [];
     for (let i = 0; i < mealsPerDay; i++) {
         const totalMinutes = startH * 60 + startM + i * intervalHours * 60;
         const h = Math.floor(totalMinutes / 60) % 24;
         const m = totalMinutes % 60;
         const timeStr = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-        // Ganjil = makan, genap = nyemil (0-indexed: 0,2,4 = makan; 1,3,5 = nyemil)
-        const type = i % 2 === 0 ? 'makan' : 'nyemil';
+        const type: 'makan' | 'nyemil' = i % 2 === 0 ? 'makan' : 'nyemil';
         schedule.push({ index: i + 1, time: timeStr, type });
     }
     return schedule;
 }
 
 export const BadHabitView: React.FC = () => {
-    const { cooldownMinutes, updateCooldownMinutes, maxCig, updateMaxCig, mealConfig, setMealConfig } = useAppStore();
+    const { cooldownMinutes, updateCooldownMinutes, maxCig, updateMaxCig, mealConfig, setMealConfig, syncMealWins } = useAppStore();
     const [localCooldown, setLocalCooldown] = useState(cooldownMinutes.toString());
     const [localMaxCig, setLocalMaxCig] = useState(maxCig.toString());
     const [saveMsg, setSaveMsg] = useState('');
@@ -43,7 +42,11 @@ export const BadHabitView: React.FC = () => {
     };
 
     const handleSaveMeal = () => {
-        setMealConfig({ mealsPerDay: localMeals, intervalHours: localInterval, startTime: localStart });
+        const newConfig = { mealsPerDay: localMeals, intervalHours: localInterval, startTime: localStart };
+        setMealConfig(newConfig);
+        // Generate jadwal dan sinkron ke Ritual Harian
+        const newSchedule = generateMealSchedule(localMeals, localInterval, localStart);
+        syncMealWins(newSchedule);
         setMealSaved(true);
         setTimeout(() => setMealSaved(false), 2000);
     };
